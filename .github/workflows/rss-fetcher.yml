@@ -1,0 +1,55 @@
+name: Cron Job
+
+on:
+  workflow_dispatch:      # manual "Run workflow" button
+  schedule:
+    - cron: "0 */6 * * *" # every 6 hours (UTC). Remove this block if you trigger runs externally.
+
+# Never run two fetches at once (they would race on the same articles)
+concurrency:
+  group: rss-fetcher
+  cancel-in-progress: false
+
+jobs:
+  run-rss:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    env:
+      HF_HOME: /home/runner/.cache/huggingface
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      # The model names live in fetchnews/models.py, so that's what the cache
+      # key follows: the ~3 GB of weights are only re-downloaded if a model changes.
+      - name: Cache Hugging Face models
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-${{ runner.os }}-${{ hashFiles('fetchnews/models.py') }}
+          restore-keys: |
+            hf-${{ runner.os }}-
+
+      # CPU-only PyTorch is far smaller and faster to install than the default
+      # CUDA build, and the runner has no GPU anyway.
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install --prefer-binary torch --index-url https://download.pytorch.org/whl/cpu
+          pip install --prefer-binary -r requirements.txt
+
+      - name: Run RSS fetcher
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python -m cron.main

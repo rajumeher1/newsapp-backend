@@ -1,0 +1,18 @@
+# --- data ---
+supabase>=2.34,<3
+python-dotenv
+
+# --- feeds & scraping ---
+feedparser
+requests
+trafilatura
+lxml_html_clean
+beautifulsoup4
+
+# --- ML (summarizer, classifier, embeddings) ---
+torch
+transformers
+sentence-transformers
+sentencepiece
+protobuf
+tiktoken
