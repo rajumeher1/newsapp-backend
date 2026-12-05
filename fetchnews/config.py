@@ -25,7 +25,7 @@ ENTRIES_PER_FEED = int(os.getenv("ENTRIES_PER_FEED", "3"))
 
 # Articles older than this are deleted at the end of each run, which keeps the
 # database well inside the 500 MB free tier.
-RETENTION_DAYS = int(os.getenv("RETENTION_DAYS", "30"))
+RETENTION_DAYS = int(os.getenv("RETENTION_DAYS", "3"))
 
 # A new article is a duplicate if it is this similar (cosine, 0-1) to an
 # article stored in the last DEDUP_LOOKBACK_DAYS days.

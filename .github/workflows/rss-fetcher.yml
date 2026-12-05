@@ -2,8 +2,8 @@ name: Cron Job
 
 on:
   workflow_dispatch:      # manual "Run workflow" button
-  schedule:
-    - cron: "0 */6 * * *" # every 6 hours (UTC). Remove this block if you trigger runs externally.
+  # schedule:
+  #   - cron: "0 */6 * * *" # every 6 hours (UTC). Remove this block if you trigger runs externally.
 
 # Never run two fetches at once (they would race on the same articles)
 concurrency:
